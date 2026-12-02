@@ -44,6 +44,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Link direto para o formulário de vagas: ...#vaga (ou ?vaga) abre o pop-up do Tally sozinho.
+  // Para saber de onde veio, use ...?origem=instagram#vaga (vai para o campo oculto "origem").
+  const params = new URLSearchParams(location.search);
+  if (location.hash.toLowerCase() === '#vaga' || params.has('vaga')) {
+    const origem = (params.get('origem') || 'link_direto').slice(0, 60);
+    let tentativas = 0;
+    const abrir = () => {
+      if (window.Tally && typeof window.Tally.openPopup === 'function') {
+        origemUltimoFormulario = origem;
+        window.Tally.openPopup('BzNNd7', {
+          width: 900,
+          layout: 'modal',
+          emoji: { text: '👋', animation: 'wave' },
+          hiddenFields: { origem: origem },
+        });
+        history.replaceState(null, '', location.pathname + location.search);
+      } else if (++tentativas < 50) {
+        setTimeout(abrir, 200); // espera o script do Tally carregar (até ~10 s)
+      }
+    };
+    abrir();
+  }
+
   // Cliques nas chamadas para o Diagnóstico do Custo Invisível
   document.querySelectorAll('[data-diagnostico-origem]').forEach(link => {
     link.addEventListener('click', () => {

@@ -184,10 +184,23 @@ label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
 .send-card .fields input { font: 600 16px var(--body); }
 .send-card .inp input { font-size: 16px; }
 .send { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
-a.wa { display: inline-flex; align-items: center; gap: 10px; background: var(--gold); color: #14171A; text-decoration: none; font: 700 16px var(--display); padding: 13px 22px; border-radius: 999px; }
-a.wa:hover { filter: brightness(1.06); }
-a.wa:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-a.wa svg { width: 20px; height: 20px; fill: currentColor; }
+button.cta { display: inline-flex; align-items: center; gap: 10px; background: var(--gold); color: #14171A; border: 0; font: 700 16px var(--display); padding: 14px 24px; border-radius: 999px; }
+button.cta:hover { filter: brightness(1.06); }
+button.cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+button.cta:disabled { opacity: .6; cursor: wait; }
+button.cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.send-card label.full { margin-top: 12px; }
+.inp select, .inp textarea { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 500 16px var(--body); padding: 10px; }
+.inp select { appearance: auto; cursor: pointer; }
+.inp textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+.inp select:focus, .inp textarea:focus { outline: none; }
+.inp select option { color: #14171A; background: #fff; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.done { display: grid; gap: 8px; margin-top: 16px; padding: 20px; border-radius: 12px; background: var(--gold-soft); outline: none; }
+.done h3 { font-size: 21px; }
+.done p { margin: 0; }
+.done-ic { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; }
+.done-ic svg { width: 24px; height: 24px; fill: none; stroke: #14171A; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .msg { margin: 10px 0 0; font-size: 14px; font-weight: 600; }
 .msg.err { color: var(--bad); } .msg.ok { color: var(--good); }
 .privacy { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
@@ -218,6 +231,26 @@ a.wa svg { width: 20px; height: 20px; fill: currentColor; }
 .motto { display: grid; gap: 2px; margin-top: 16px; }
 .motto b { font: 700 clamp(22px, 4vw, 28px)/1.15 var(--display); color: var(--ink); letter-spacing: -0.01em; }
 .motto span { color: var(--muted); font-size: 15px; }
+.who { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.who b { color: var(--ink); }
+.who .tipbtn { display: inline; margin-left: 4px; }
+/* Cadastro antes do diagnóstico (dentro da abertura, sempre escuro) */
+.gate { position: relative; width: min(100%, 540px); display: grid; gap: 14px; text-align: left; flex: none; animation: gatein .5s ease both; }
+.gate .eyebrow { color: #D9A441; }
+.gate h2 { font: 700 clamp(23px, 4.6vw, 30px)/1.15 var(--display); color: #F3F1EC; }
+.gate-sub { color: #B9B6AE; margin: 0; font-size: 15px; }
+.gate-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 4px; }
+.gate-fields .span { grid-column: 1 / -1; }
+.gate label { color: #D8D5CD; }
+.gate .inp { background: #1E2226; border-color: #34383E; }
+.gate .inp input, .gate .inp select { color: #F3F1EC; font: 500 16px var(--body); }
+.gate .inp input::placeholder { color: #6E6C68; }
+.gate .inp:focus-within { border-color: #D9A441; box-shadow: 0 0 0 3px rgba(217,164,65,.25); }
+.gate .go { justify-self: start; animation: none; opacity: 1; transform: none; margin-top: 4px; }
+.gate .msg { margin: 0; } .gate .msg.err { color: #F2A39B; }
+.gate-priv { color: #8E8B85; font-size: 13px; margin: 0; }
+@keyframes gatein { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .gate { animation: none; } }
 .cta-panel { display: inline-flex; justify-content: center; background: var(--gold); color: #14171A; text-decoration: none; font: 700 16px var(--display); padding: 12px 18px; border-radius: 999px; }
 
 </style>
@@ -243,7 +276,7 @@ src="https://www.facebook.com/tr?id=1451553376536038&ev=PageView&noscript=1"
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Diagnóstico do Custo Invisível · Imersão Novo Mercado">
   <button type="button" class="skip" id="skip">Pular</button>
-  <div class="stage">
+  <div class="stage" id="stage">
     <div class="seal" aria-hidden="true">
       <svg viewBox="0 0 200 200">
         <defs><path id="orbitPath" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"></path></defs>
@@ -263,6 +296,33 @@ src="https://www.facebook.com/tr?id=1451553376536038&ev=PageView&noscript=1"
     <p class="hook"><strong>Sua empresa está perdendo dinheiro.<br>A pergunta é quanto.</strong><span>Em 5 minutos você descobre.</span></p>
     <button type="button" class="go" id="go">Fazer meu diagnóstico <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
   </div>
+  <form class="gate" id="gate" hidden novalidate>
+    <div class="eyebrow">Antes de começar</div>
+    <h2>Seu diagnóstico é gratuito e o resultado sai na hora.</h2>
+    <p class="gate-sub">No final, você pode solicitar uma análise pessoal do Moysés sobre os seus números. As vagas são limitadas e ele escolhe as empresas que vai atender.</p>
+    <div class="gate-fields">
+      <label for="g_nome">Seu nome<div class="inp"><input id="g_nome" type="text" autocomplete="name" maxlength="80"></div></label>
+      <label for="g_tel">WhatsApp com DDD<div class="inp"><input id="g_tel" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="(91) 99999-9999"></div></label>
+      <label for="g_email">E-mail<div class="inp"><input id="g_email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="voce@empresa.com.br"></div></label>
+      <label for="g_empresa">Empresa<div class="inp"><input id="g_empresa" type="text" autocomplete="organization" maxlength="80"></div></label>
+      <label for="g_area" class="span">Área de atuação<div class="inp"><select id="g_area">
+        <option value="">Escolha uma opção</option>
+        <option>Supermercado / varejo alimentar</option>
+        <option>Distribuidora / atacado</option>
+        <option>Loja / comércio varejista</option>
+        <option>Indústria</option>
+        <option>Hotelaria / turismo</option>
+        <option>Restaurante / alimentação</option>
+        <option>Saúde</option>
+        <option>Serviços</option>
+        <option>Outra</option>
+      </select></div></label>
+    </div>
+    <input type="text" id="g_site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="msg err" id="gateMsg" hidden></p>
+    <button type="submit" class="go">Começar meu diagnóstico <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+    <p class="gate-priv">Seus dados ficam só com o Moysés e a equipe dele.</p>
+  </form>
 </div>
 
 <div class="wrap">
@@ -362,7 +422,7 @@ src="https://www.facebook.com/tr?id=1451553376536038&ev=PageView&noscript=1"
       </section>
       <section class="card send-card" id="enviar">
         <div class="eyebrow">Último passo</div>
-        <h2>Receba a análise do Moysés</h2>
+        <h2>Solicite a análise do Moysés</h2>
         <div class="shock" id="shock" aria-live="polite">
           <span class="lvl" id="shockLvl"></span>
           <span class="lbl">Pelos seus números, sua empresa perde</span>
@@ -371,19 +431,22 @@ src="https://www.facebook.com/tr?id=1451553376536038&ev=PageView&noscript=1"
           <span class="day" id="shockDay" hidden></span>
           <span class="top1" id="shockTop"></span>
         </div>
-        <div class="motto"><b>Gente ouvida vende mais.</b><span>Envie seu resultado e o Moysés te mostra por onde começar.</span></div>
-        <div class="fields">
-          <label for="l_nome">Seu nome<div class="inp"><input id="l_nome" type="text" autocomplete="name"></div></label>
-          <label for="l_empresa">Empresa<div class="inp"><input id="l_empresa" type="text" autocomplete="organization"></div></label>
-          <label for="l_cargo">Seu cargo<div class="inp"><input id="l_cargo" type="text" placeholder="Dono, gerente, supervisor..."></div></label>
-          <label for="l_cidade">Cidade<div class="inp"><input id="l_cidade" type="text" autocomplete="address-level2"></div></label>
+        <div id="leadBox">
+          <div class="motto"><b>Gente ouvida vende mais.</b><span>O Moysés analisa pessoalmente os diagnósticos e escolhe as empresas que vai atender. Se a sua for selecionada, ele entra em contato pelo WhatsApp.</span></div>
+          <label for="l_dif" class="full">Qual é a sua maior dificuldade hoje na empresa?<div class="inp"><textarea id="l_dif" rows="3" maxlength="1000" placeholder="Conte em poucas palavras o que mais tira o seu sono."></textarea></div></label>
+          <p class="who" id="who" hidden>Solicitando como <b id="whoNome"></b>, WhatsApp <b id="whoTel"></b>. <button type="button" class="tipbtn" id="btnEdit">Corrigir dados</button></p>
+          <div class="send">
+            <button type="button" class="cta" id="btnSend">Solicitar análise do Moysés <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+          </div>
+          <p class="msg" id="sendMsg" hidden></p>
+          <p class="privacy">Suas respostas vão apenas para o Moysés e a equipe dele. As vagas de análise são limitadas, por isso nem todo diagnóstico recebe retorno.</p>
         </div>
-        <div class="send">
-          <a class="wa" id="waLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.2c-.2.7-1.4 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.6-.6-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.7-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>Enviar pelo WhatsApp</a>
-          <button type="button" id="btnCopy">Copiar resumo</button>
+        <div class="done" id="doneBox" hidden tabindex="-1">
+          <div class="done-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3 id="doneTitle">Diagnóstico recebido.</h3>
+          <p>O Moysés vai olhar os seus números pessoalmente. Se a sua empresa for selecionada para a análise, ele entra em contato pelo WhatsApp <b id="doneTel"></b>.</p>
+          <p class="privacy">As vagas são limitadas. Fique de olho no seu WhatsApp nos próximos dias.</p>
         </div>
-        <p class="msg" id="sendMsg" hidden></p>
-        <p class="privacy">Seus números vão direto para o WhatsApp do Moysés, <b>(11) 98227-3141</b>. Ninguém mais vê. Se o WhatsApp não abrir, copie o resumo e mande para esse número.</p>
       </section>
     </form>
 
@@ -400,7 +463,7 @@ src="https://www.facebook.com/tr?id=1451553376536038&ev=PageView&noscript=1"
         <div><span>Resolver metade dos gargalos</span><b id="metade">R$ 0</b></div>
       </div>
       <div class="bars" id="bars"></div>
-      <a class="cta-panel" href="#enviar">Enviar meu resultado ao Moysés</a>
+      <a class="cta-panel" href="#enviar">Solicitar análise do Moysés</a>
       <p class="note">Estimativa simples para conversa e diagnóstico, não substitui a contabilidade. Venda perdida entra pelo valor da venda.</p>
     </aside>
   </div>
@@ -418,11 +481,12 @@ src="https://www.facebook.com/tr?id=1451553376536038&ev=PageView&noscript=1"
   </section>
 </div>
 
-<div class="dock" aria-hidden="true"><span>Gargalos por ano</span><b id="dockTotal">R$ 0</b><a href="#enviar">Enviar resultado</a></div>
+<div class="dock" aria-hidden="true"><span>Gargalos por ano</span><b id="dockTotal">R$ 0</b><a href="#enviar">Solicitar análise</a></div>
 
 <script>
 const EXEMPLO = { fat: 100000, margem: 10, func: 10, sal: 2500, r_pessoas: 3, r_horas: 1, t_saidas: 4, v_clientes: 10, v_ticket: 300, p_mes: 2000, b_pct: 10, d_vezes: 4, d_custo: 300 };
 const ids = Object.keys(EXEMPLO);
+let last = null;
 const $ = (id) => document.getElementById(id);
 const fmt2 = (v) => (Math.round(v * 100) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const brl = (v) => "R$ " + fmt2(v);
@@ -536,7 +600,6 @@ function calc() {
 
   const isEx = ids.every((id) => num(id) === EXEMPLO[id]);
   $("exampleBadge").hidden = !isEx;
-  if (typeof updateLink === "function") updateLink();
 }
 
 function fill(obj) { ids.forEach((id) => { const v = obj[id]; $(id).value = v == null ? "" : (MONEY.includes(id) ? fmt2(v) : v); }); calc(); }
@@ -556,21 +619,93 @@ $("form").addEventListener("input", calc);
 $("form").addEventListener("submit", (e) => e.preventDefault());
 
 
-// ---------- Abertura ----------
+// ---------- Envio para a planilha ----------
+// URL do App da Web do Google Apps Script (veja integracoes/diagnostico-apps-script.gs).
+// O cadastro cria uma linha na planilha; o diagnóstico completa a mesma linha e dispara um e-mail.
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbzpTi_EI0sfDN46zNSRyHea-NQAwkX1Mt-T3CmLG8yDRLi29Nc_eSQr_ZY8hqYkYRat/exec";
+function enviar(dados) {
+  if (!ENDPOINT) { console.warn("Diagnóstico: defina ENDPOINT com a URL do Apps Script."); return Promise.resolve(false); }
+  // text/plain evita a checagem de CORS do Google; o Apps Script lê o corpo como JSON.
+  return fetch(ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(dados) }).then(() => true);
+}
+const novoId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Máscara de telefone: (91) 99999-9999
+function maskTel(el) {
+  el.addEventListener("input", () => {
+    const d = el.value.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "").slice(0, 11);
+    let t = d;
+    if (d.length > 2) t = "(" + d.slice(0, 2) + ") " + d.slice(2);
+    if (d.length > 6) t = "(" + d.slice(0, 2) + ") " + d.slice(2, d.length === 11 ? 7 : 6) + "-" + d.slice(d.length === 11 ? 7 : 6);
+    el.value = t;
+  });
+}
+maskTel($("g_tel"));
+
+// ---------- Abertura e cadastro ----------
 const intro = $("intro");
-function closeIntro() {
+const CAD_KEY = "diagCadastro";
+let cad = null;
+try { cad = JSON.parse(localStorage.getItem(CAD_KEY) || "null"); } catch (_) {}
+if (!cad || !cad.id) cad = null;
+let introTimer = 0;
+
+function closeIntro(focusId) {
   if (intro.classList.contains("out")) return;
   if (ids.every((id) => num(id) === EXEMPLO[id])) fill({});
   intro.classList.add("out");
   document.documentElement.style.overflow = "";
-  setTimeout(() => { intro.hidden = true; }, 650);
-  $("fat").focus({ preventScroll: true });
+  introTimer = setTimeout(() => { intro.hidden = true; }, 650);
+  try { $(focusId || "fat").focus({ preventScroll: true }); } catch (_) {}
+}
+function showGate() {
+  $("stage").hidden = true; $("skip").hidden = true; $("gate").hidden = false;
+  intro.scrollTop = 0;
+  if (matchMedia("(pointer: fine)").matches) setTimeout(() => { try { $("g_nome").focus(); } catch (_) {} }, 60);
+}
+function start() { if (cad) closeIntro(); else showGate(); }
+function editCadastro() {
+  clearTimeout(introTimer);
+  if (cad) { $("g_nome").value = cad.nome; $("g_tel").value = cad.telefone; $("g_email").value = cad.email; $("g_empresa").value = cad.empresa; $("g_area").value = cad.area; }
+  intro.hidden = false; void intro.offsetWidth; intro.classList.remove("out");
+  document.documentElement.style.overflow = "hidden";
+  showGate();
+}
+function mostrarQuem() {
+  $("who").hidden = !cad;
+  if (!cad) return;
+  $("whoNome").textContent = cad.nome + " (" + cad.empresa + ")";
+  $("whoTel").textContent = cad.telefone;
 }
 document.documentElement.style.overflow = "hidden";
-$("go").addEventListener("click", closeIntro);
-$("skip").addEventListener("click", closeIntro);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeIntro(); });
-setTimeout(() => { try { $("go").focus({ preventScroll: true }); } catch (_) {} }, 3900);
+$("go").addEventListener("click", start);
+$("skip").addEventListener("click", start);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("gate").hidden && !intro.classList.contains("out")) start(); });
+setTimeout(() => { if ($("gate").hidden) try { $("go").focus({ preventScroll: true }); } catch (_) {} }, 3900);
+$("btnEdit").addEventListener("click", editCadastro);
+
+const gv = (id) => $(id).value.trim();
+function gateMsg(t) { $("gateMsg").textContent = t; $("gateMsg").hidden = !t; }
+["g_nome", "g_tel", "g_email", "g_empresa", "g_area"].forEach((id) => $(id).addEventListener("input", () => gateMsg("")));
+$("gate").addEventListener("submit", (e) => {
+  e.preventDefault();
+  let p = null;
+  if (gv("g_nome").length < 2) p = ["Preencha seu nome.", "g_nome"];
+  else if (gv("g_tel").replace(/\D/g, "").length < 10) p = ["Informe seu WhatsApp com DDD.", "g_tel"];
+  else if (!EMAIL_RE.test(gv("g_email"))) p = ["Confira o seu e-mail.", "g_email"];
+  else if (!gv("g_empresa")) p = ["Preencha o nome da empresa.", "g_empresa"];
+  else if (!gv("g_area")) p = ["Escolha a sua área de atuação.", "g_area"];
+  if (p) { gateMsg(p[0]); $(p[1]).focus(); return; }
+  const novo = !cad;
+  cad = { id: cad ? cad.id : novoId(), nome: gv("g_nome"), telefone: gv("g_tel"), email: gv("g_email"), empresa: gv("g_empresa"), area: gv("g_area") };
+  try { localStorage.setItem(CAD_KEY, JSON.stringify(cad)); } catch (_) {}
+  enviar(Object.assign({ tipo: "cadastro", origem: location.href, site: gv("g_site") }, cad)).catch(() => {});
+  if (novo) try { if (window.fbq) fbq("trackCustom", "CadastroDiagnostico"); } catch (_) {}
+  mostrarQuem();
+  closeIntro(novo ? "fat" : "l_dif");
+});
+mostrarQuem();
 
 document.querySelectorAll(".tipbtn").forEach((b) => b.addEventListener("click", () => { $(b.dataset.t).value = b.dataset.v; calc(); }));
 
@@ -585,15 +720,12 @@ const EMPRESAS = {
   try { slug = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (_) {}
   if (!slug || !/^[a-z0-9-]+$/.test(slug) || ["enviar", "resultado"].includes(slug)) return;
   const nome = EMPRESAS[slug] || slug.split("-").map((w) => w.length > 2 ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
-  $("l_empresa").value = nome;
+  if (!$("g_empresa").value) $("g_empresa").value = nome;
   const f = $("forwho"); f.textContent = "Diagnóstico preparado para " + nome; f.hidden = false;
 })();
 
-// ---------- Envio ----------
-const WHATSAPP = "5511982273141";
-const LEAD = ["l_nome", "l_empresa", "l_cargo", "l_cidade"];
+// ---------- Solicitação da análise ----------
 const val = (id) => $(id).value.trim();
-let last = null;
 
 const TERMO = { "Trabalho feito duas vezes": "Retrabalho", "Gente que sai": "Turnover", "Cliente que desiste": "Venda perdida",
   "Dinheiro jogado fora": "Perda operacional", "Pagar o dia e receber meio": "Baixa produtividade", "Problema que vira grande": "Decisão tardia" };
@@ -604,15 +736,19 @@ function nivel(r) {
   return "*NÍVEL: " + n + "* (gargalos = " + pct(x) + " do lucro do ano)";
 }
 function resumo() {
-  const r = last || {};
+  const r = last || {}, c = cad || {};
   const rk = [...(r.g || [])].sort((a, z) => z.v - a.v);
   const linhas = [
     "*Diagnóstico do Custo Invisível · Imersão Novo Mercado*",
     "",
-    "Nome: " + val("l_nome"),
-    "Empresa: " + val("l_empresa"),
-    "Cargo: " + (val("l_cargo") || "-"),
-    "Cidade: " + (val("l_cidade") || "-"),
+    "Nome: " + (c.nome || ""),
+    "Empresa: " + (c.empresa || ""),
+    "WhatsApp: " + (c.telefone || ""),
+    "E-mail: " + (c.email || ""),
+    "Área de atuação: " + (c.area || ""),
+    "",
+    "*Maior dificuldade hoje*",
+    val("l_dif"),
     "",
     "*Empresa*",
     "Faturamento/mês: " + brl(num("fat")),
@@ -635,34 +771,56 @@ function resumo() {
     "",
     "*Custo por ano (do maior para o menor)*",
     ...rk.map((x, i) => (i + 1) + ". " + x.n + " (" + TERMO[x.n] + "): " + brl(x.v)),
-    "*Total: " + brl(r.total || 0) + "* (" + (r.fatAno ? pct(r.total / r.fatAno) : "-") + " do faturamento)",
-    "",
-    "Quero entender por qual gargalo começar."
+    "*Total: " + brl(r.total || 0) + "* (" + (r.fatAno ? pct(r.total / r.fatAno) : "-") + " do faturamento)"
   ];
   return linhas.join("\n");
 }
 function problema() {
-  if (ids.every((id) => num(id) === EXEMPLO[id])) return "Você ainda está com os números do exemplo. Clique em \"Usar meus números\" e preencha com os da sua empresa.";
-  if (!last || !last.total) return "Preencha pelo menos um gargalo para ter um resultado.";
-  if (!val("l_nome") || !val("l_empresa")) return "Preencha seu nome e o nome da empresa.";
-  return "";
+  if (ids.every((id) => num(id) === EXEMPLO[id])) return { t: "Você ainda está com os números do exemplo. Clique em \"Usar meus números\" e preencha com os da sua empresa.", f: "fat" };
+  if (!last || !last.total) return { t: "Preencha pelo menos um gargalo para ter um resultado.", f: "fat" };
+  if (!cad) return { t: "Complete seu cadastro para solicitar a análise.", edit: true };
+  if (val("l_dif").length < 5) return { t: "Conte qual é a sua maior dificuldade hoje.", f: "l_dif" };
+  return null;
 }
 function showMsg(t, ok) { const m = $("sendMsg"); m.textContent = t; m.className = "msg " + (ok ? "ok" : "err"); m.hidden = !t; }
-function updateLink() { $("waLink").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(resumo()); }
-$("waLink").addEventListener("click", (e) => {
+function payload() {
+  const r = last || {};
+  const rk = [...(r.g || [])].sort((a, z) => z.v - a.v);
+  const nv = r.total && r.lucro ? (r.total / r.lucro < 0.2 ? "Saudável" : r.total / r.lucro < 0.5 ? "Atenção" : r.total / r.lucro < 1 ? "Alerta" : "Urgente") : "Sem lucro informado";
+  const out = Object.assign({ tipo: "diagnostico" }, cad, {
+    dificuldade: val("l_dif"),
+    nivel: nv, total_ano: Math.round(r.total || 0),
+    pct_faturamento: r.fatAno ? pct(r.total / r.fatAno) : "",
+    pct_lucro: r.lucro ? pct(r.total / r.lucro) : "",
+    maior_gargalo: rk[0] && rk[0].v ? TERMO[rk[0].n] : "",
+    faturamento_mes: num("fat"), margem_pct: num("margem"), funcionarios: num("func"), salario_medio: num("sal"),
+    resumo: resumo().replace(/\*/g, ""),
+    origem: location.href
+  });
+  (r.g || []).forEach((x) => { out["custo_" + TERMO[x.n].toLowerCase().replace(/ /g, "_").normalize("NFD").replace(/[̀-ͯ]/g, "")] = Math.round(x.v); });
+  return out;
+}
+let enviado = false;
+$("btnSend").addEventListener("click", async () => {
+  if (enviado) return;
   const p = problema();
-  if (p) { e.preventDefault(); showMsg(p, false); return; }
-  updateLink();
-  showMsg("O WhatsApp abre em outra aba com a mensagem pronta. Confira e toque em enviar.", true);
+  if (p) { showMsg(p.t, false); if (p.edit) editCadastro(); else try { $(p.f).focus(); } catch (_) {} return; }
+  if (!ENDPOINT) { showMsg("O envio ainda não foi configurado. Tente novamente mais tarde.", false); console.warn("Diagnóstico: defina ENDPOINT com a URL do Apps Script."); return; }
+  const btn = $("btnSend"); btn.disabled = true; showMsg("Enviando...", true);
+  try {
+    await enviar(payload());
+    enviado = true;
+    const primeiro = cad.nome.split(/\s+/)[0];
+    $("doneTitle").textContent = (primeiro ? primeiro + ", seu" : "Seu") + " diagnóstico foi recebido.";
+    $("doneTel").textContent = cad.telefone;
+    $("leadBox").hidden = true; $("doneBox").hidden = false; $("doneBox").focus();
+    try { if (window.fbq) fbq("trackCustom", "DiagnosticoEnviado", { nivel: payload().nivel }); } catch (_) {}
+  } catch (_) {
+    btn.disabled = false;
+    showMsg("Não conseguimos enviar agora. Confira sua internet e tente de novo.", false);
+  }
 });
-$("btnCopy").addEventListener("click", () => {
-  const p = problema();
-  if (p) { showMsg(p, false); return; }
-  const t = resumo();
-  const fallback = () => { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); showMsg("Resumo copiado. Cole no WhatsApp (11) 98227-3141.", true); } catch (_) { showMsg("Não deu para copiar. Selecione o texto manualmente.", false); } ta.remove(); };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showMsg("Resumo copiado. Cole no WhatsApp (11) 98227-3141.", true), fallback); else fallback();
-});
-LEAD.forEach((id) => $(id).addEventListener("input", () => { showMsg("", true); updateLink(); }));
+$("l_dif").addEventListener("input", () => showMsg("", true));
 
 const hasValues = ids.some((id) => $(id).value !== "");
 if (hasValues) calc(); else fill(EXEMPLO);
